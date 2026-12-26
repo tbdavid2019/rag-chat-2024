@@ -5,10 +5,43 @@
 </head>
 <body>
     <h1>聊天介面</h1>
-    <form method="post">
+    <form id="chat-form" method="post">
         <input type="text" name="query" placeholder="請輸入您的問題" style="width: 300px;">
         <input type="submit" value="送出">
     </form>
+    <script>
+        (function () {
+            const form = document.getElementById('chat-form');
+            if (!form) return;
+            let imeComposing = false;
+            let imeLastEndAt = 0;
+            form.addEventListener('compositionstart', function () { imeComposing = true; });
+            form.addEventListener('compositionend', function () {
+                imeComposing = false;
+                imeLastEndAt = Date.now();
+            });
+            form.addEventListener('focusout', function () { imeComposing = false; });
+            form.addEventListener('keydown', function (e) {
+                if (
+                    e.key === 'Enter' &&
+                    (e.isComposing ||
+                        e.keyCode === 229 ||
+                        imeComposing ||
+                        (imeLastEndAt && Date.now() - imeLastEndAt < 120))
+                ) {
+                    const target = e.target;
+                    if (!target || target.tagName !== 'TEXTAREA') {
+                        e.preventDefault();
+                    }
+                }
+            }, true);
+            form.addEventListener('submit', function (e) {
+                if (imeComposing || (imeLastEndAt && Date.now() - imeLastEndAt < 120)) {
+                    e.preventDefault();
+                }
+            });
+        })();
+    </script>
     {% if answer %}
     <h2>回答：</h2>
     <p>{{ answer }}</p>
